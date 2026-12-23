@@ -64,6 +64,17 @@
 </style>
 </head>
 <body>
+  <video
+  id="princessVideo"
+  autoplay
+  muted
+  loop
+  playsinline
+  preload="auto"
+>
+  <source src="princess.mp4" type="video/mp4">
+</video>
+<canvas id="scene"></canvas>
 <canvas id="scene"></canvas>
 <div class="vignette"></div>
 <div class="topline">A little universe of appreciation</div>
@@ -84,6 +95,13 @@
 <audio id="bgMusic" src="audio.mp3" loop preload="auto"></audio>
 <script>
 (() => {
+  const princessVideo = document.getElementById("princessVideo");
+
+princessVideo.play().catch(() => {
+  document.addEventListener("click", () => {
+    princessVideo.play();
+  }, { once: true });
+});
 const praises = [
 "Your smile is my favorite medicine",
 "Glasses me tum had se zyada cute lagti ho",
