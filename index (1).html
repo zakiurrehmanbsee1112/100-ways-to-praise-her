@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08050d">
+<title>100 Ways To Praise Her</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; width:100%; min-height:100%; background:#08050d; overflow:hidden; }
+  body {
+    font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    color:#fff4fb;
+    background:
+      radial-gradient(ellipse at 50% 48%, rgba(154,65,135,.22) 0%, rgba(91,43,116,.12) 24%, transparent 57%),
+      radial-gradient(ellipse at 50% 50%, #160b1c 0%, #09060e 58%, #030206 100%);
+  }
+  #scene { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  .vignette { position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,.48) 100%); }
+  .topline {
+    position:fixed; top:clamp(18px,4vh,38px); left:0; width:100%; text-align:center;
+    letter-spacing:.28em; text-transform:uppercase; font: 500 10px/1.5 Arial,sans-serif;
+    color:rgba(255,210,239,.7); text-shadow:0 0 14px #e58acb; padding:0 16px;
+  }
+  .center {
+    position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:min(72vw,560px); text-align:center; pointer-events:none;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .eyebrow { color:#e9a6d7; font: 10px Arial,sans-serif; letter-spacing:.32em; text-transform:uppercase; margin-bottom:18px; opacity:.85; }
+  #mainText {
+    min-height:3.2em; display:flex; align-items:center; justify-content:center;
+    font-size:clamp(21px,3.15vw,39px); line-height:1.28; font-weight:400;
+    color:#fff2fa; text-shadow:0 0 12px rgba(255,143,210,.55), 0 0 34px rgba(190,100,205,.34);
+    transition:opacity .75s ease, transform .9s ease; opacity:0; transform:translateY(9px);
+    text-wrap:balance;
+  }
+  #mainText.show { opacity:1; transform:translateY(0); }
+  .rule { width:72px; height:1px; margin:22px auto 14px; background:linear-gradient(90deg,transparent,#e9a3d2,transparent); box-shadow:0 0 12px #e98bc8; }
+  #counter { font:11px Arial,sans-serif; letter-spacing:.25em; color:rgba(255,213,239,.72); }
+  #subline { margin-top:10px; font:10px Arial,sans-serif; letter-spacing:.14em; color:rgba(228,177,220,.52); }
+  .footer { position:fixed; bottom:clamp(15px,3vh,28px); width:100%; text-align:center; color:rgba(255,213,239,.45); font:9px Arial,sans-serif; letter-spacing:.2em; text-transform:uppercase; }
+  .controls { position:fixed; right:16px; bottom:16px; display:flex; gap:8px; }
+  button {
+    border:1px solid rgba(255,174,221,.28); background:rgba(34,13,37,.58); color:#f9d9ee;
+    border-radius:22px; padding:9px 13px; font:10px Arial,sans-serif; letter-spacing:.08em;
+    backdrop-filter:blur(8px); cursor:pointer;
+  }
+  button:hover { background:rgba(111,43,100,.55); }
+  button:focus-visible { outline:2px solid #f5b8dd; outline-offset:3px; }
+  #musicBtn { border-color:rgba(255,194,225,.48); }
+  #final { display:none; font-size:clamp(24px,4vw,48px); line-height:1.35; color:#fff0fa; text-shadow:0 0 18px #e98bc8,0 0 50px #9a4ca9; }
+  #final small { display:block; margin-top:22px; font:10px Arial,sans-serif; letter-spacing:.3em; color:#e9afd9; text-transform:uppercase; }
+  @media (max-width:600px) {
+    .center { width:72vw; }
+    .eyebrow { font-size:8px; margin-bottom:12px; }
+    #mainText { font-size:clamp(18px,5vw,27px); }
+    .topline { font-size:8px; letter-spacing:.2em; }
+    .footer { bottom:14px; font-size:8px; }
+    .controls { right:8px; left:8px; bottom:39px; justify-content:center; gap:5px; }
+    button { padding:8px 9px; font-size:9px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="vignette"></div>
+<div class="topline">A little universe of appreciation</div>
+<main class="center">
+  <div class="eyebrow" id="eyebrow">100 ways to praise her</div>
+  <div id="mainText"></div>
+  <div id="final">You are not just 100,<br>you are infinite. Always.<small>With admiration, always</small></div>
+  <div class="rule"></div>
+  <div id="counter">0 / 100</div>
+  <div id="subline">one little reason at a time</div>
+</main>
+<div class="footer">made of kind words &amp; a hundred little lights</div>
+<div class="controls">
+  <button id="musicBtn">♫ MUSIC ON</button>
+  <button id="pauseBtn">PAUSE</button>
+  <button id="restartBtn">RESTART</button>
+</div>
+<audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
+<script>
+(() => {
+const praises = [
+"Your smile is my favorite medicine",
+"Glasses me tum had se zyada cute lagti ho",
+"Future doctor, lekin dil ka ilaj pehle kar diya",
+"Tum gussa karo to bhi pyari lagti ho",
+"My heart beats faster, doctor sahiba check kar do",
+"Kuch log ache lagte hain, tum dil ko lagti ho",
+"Your eyes behind glasses are so beautiful",
+"Tumhari hasi se din ban jata hai",
+"No prescription needed, tumhari smile kafi hai",
+"Tum bestfriend se kuch zyada lagti ho",
+"MBBS looks so cute on you",
+"Tumhari choti choti harkatein sab se pyari hain",
+"You are beauty with a brilliant brain",
+"Pata nahi kyun, tumse baat karne ka dil karta hai",
+"Your voice is so calming, sukoon milta hai",
+"Tum naraz ho to manane ka maza hi alag hai",
+"Stethoscope ki zarurat nahi, dil ki awaz sun lo",
+"Tum jaisi koi aur hai hi nahi",
+"Your cuteness is incurable, aur ilaj chahiye bhi nahi",
+"Tum paas ho to waqt ruk sa jata hai",
+"Cute doctor loading... almost complete",
+"Tumhara nakhra bhi cute lagta hai",
+"You study medicine, but you are the miracle",
+"Tum bina wajah bhi yaad aa jati ho",
+"Glasses utaro ya pehno, pyari tum hi lagti ho",
+"Your smile should be prescribed to me daily",
+"Har dua me tumhara naam aa jata hai",
+"Tumse naraz hona mushkil hai",
+"You heal others, you already healed me",
+"Tumhari baatein dil me reh jati hain",
+"Choti si tum, aur itni sari cuteness",
+"Your hard work makes you more beautiful",
+"Tumhe khush dekhna sab se acha lagta hai",
+"Kuch log dil me ghar kar lete hain",
+"Your eyes tell everything, bolna nahi padta",
+"Tum serious ho tab bhi cute lagti ho",
+"Tumse baat na ho to din adhoora lagta hai",
+"Tumse baat karna din ka pyara hissa hai",
+"Your smile is my weakness",
+"Lafz kam pad jate hain tumhare liye",
+"Doctor sahiba, ye dil wala mareez tumhara hai",
+"Tumhari care karna acha lagta hai",
+"Just smile once, bas itna kafi hai",
+"Tum jaisi dost naseeb walon ko milti hai",
+"Dil ki baat ankhain bol deti hain",
+"Your cuteness wins over my anger",
+"Tumhe tang karna mera favorite kaam hai",
+"Kyunki gusse me tum aur pyari lagti ho",
+"You are my favorite problem",
+"50 ho gaye, dil abhi bhi bhara nahi",
+"White coat me tum kitni pyari lago gi",
+"Tum bina makeup ke bhi sab se pyari ho",
+"My heartbeat is abnormal jab tum samne hoti ho",
+"Ye bimari sirf tum theek kar sakti ho",
+"Tum paas betho to sukoon milta hai",
+"Your silence also speaks to me",
+"Kuch rishton ka naam nahi hota",
+"Tum unhi me se ek ho",
+"Every ada of yours is so cute",
+"Tumhari kami mehsoos hoti hai",
+"You look like an angel in glasses",
+"Tumhari glasses tumhari pehchan hai",
+"Tumhari dosti meri zindagi ka haseen hissa hai",
+"Your presence is a gift I truly value",
+"Tumhari muskurahat meri khushi hai",
+"Your happiness is my happiness",
+"Tum udaas ho to dil karta hai sab theek kar dun",
+"Itni cute kyun ho, ye zulm hai",
+"Tumhe dekhna aadat si ho gayi hai",
+"My heart chooses kindness, and sees it in you",
+"Your voice heals my mood",
+"Bestfriend kehna kam hai tumhare liye",
+"Asal baat to dil janta hai",
+"Ek jhalak tumhari kafi hai",
+"You have something jo sab me nahi",
+"Tumhe manana acha lagta hai",
+"Kyunki tum man jati ho, cute si",
+"Tumhara naam sun ke smile aa jati hai",
+"You are special, boht zyada special",
+"Ye baat kabhi khul ke nahi kahi",
+"Tum sab ko theek karo gi doctor ban ke",
+"Lekin meri duaon me tumhari khushi rehti hai",
+"Your cuteness has no cure",
+"And I don't want a cure",
+"Tum jaisi ho, waisi hi perfect ho",
+"Tumhe dekh ke lagta hai dua qabool ho gayi",
+"You bring a lovely light into my life",
+"Tumse baat kar ke thakan utar jati hai",
+"Tum ho to har din acha hai",
+"Bas 10 reh gaye, baatein boht hain",
+"Your smile is worth everything",
+"Tumhari ankhain, tumhari hasi, tum",
+"Sab kuch dil ko lagta hai",
+"Shayad isko hi kuch kehte hain",
+"Jo bola nahi jata",
+"But everything is felt",
+"Tum samajh jao to kafi hai",
+"Samjho ya na samjho, tumhari dosti mere liye khaas hai",
+"Hamesha raho gi, always",
+"You are not 100, you are infinite. Always."
+];
+
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
+const mainText = document.getElementById('mainText');
+const finalText = document.getElementById('final');
+const counter = document.getElementById('counter');
+const eyebrow = document.getElementById('eyebrow');
+const subline = document.getElementById('subline');
+const pauseBtn = document.getElementById('pauseBtn');
+let w, h, cx, cy, radius, dpr, particles = [], petals = [];
+let completed = 0, startAt = 0, paused = false, pauseAt = 0, lastIndex = -1;
+const STEP_MS = 2850;
+const FADE_MS = 700;
+let rotation = 0;
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  w = innerWidth; h = innerHeight; cx = w/2; cy = h/2;
+  canvas.width = Math.floor(w*dpr); canvas.height = Math.floor(h*dpr);
+  canvas.style.width = w+'px'; canvas.style.height = h+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  radius = Math.min(w,h) * (w < 600 ? .365 : .355);
+  makeParticles();
+}
+function rand(a,b){ return a + Math.random()*(b-a); }
+function makeParticles() {
+  particles = Array.from({length:Math.max(55,Math.floor(w*h/11500))},()=>({
+    x:rand(0,w),y:rand(0,h),r:rand(.45,1.7),a:rand(.15,.8),phase:rand(0,Math.PI*2),speed:rand(.4,1.3)
+  }));
+  petals = Array.from({length:18},()=>({
+    x:rand(0,w),y:rand(0,h),s:rand(4,9),vy:rand(.18,.55),vx:rand(-.25,.25),rot:rand(0,6.28),vr:rand(-.008,.008),a:rand(.18,.5)
+  }));
+}
+function glowCircle(x,y,r,color,blur) {
+  ctx.save(); ctx.shadowColor=color; ctx.shadowBlur=blur; ctx.strokeStyle=color; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.stroke(); ctx.restore();
+}
+function drawRose(x,y,size,alpha,rot=0,bloom=1) {
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.globalAlpha=alpha;
+  // Curved stem, leaves and tiny thorns
+  ctx.strokeStyle='#668d70'; ctx.lineWidth=Math.max(1,size*.045);
+  ctx.beginPath(); ctx.moveTo(0,size*.08); ctx.bezierCurveTo(size*.13,size*.42,-size*.12,size*.85,size*.02,size*1.42); ctx.stroke();
+  ctx.fillStyle='#477b5c';
+  ctx.beginPath(); ctx.moveTo(-size*.03,size*.62); ctx.quadraticCurveTo(-size*.46,size*.39,-size*.39,size*.76); ctx.quadraticCurveTo(-size*.18,size*.86,-size*.03,size*.62); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(size*.02,size*.96); ctx.quadraticCurveTo(size*.46,size*.72,size*.38,size*1.08); ctx.quadraticCurveTo(size*.18,size*1.18,size*.02,size*.96); ctx.fill();
+  ctx.strokeStyle='#8eb08b';ctx.lineWidth=size*.012;
+  ctx.beginPath();ctx.moveTo(-size*.03,size*.63);ctx.lineTo(-size*.34,size*.72);ctx.moveTo(size*.04,size*.97);ctx.lineTo(size*.32,size*1.05);ctx.stroke();
+  // Sepals
+  ctx.fillStyle='#557f61';ctx.beginPath();
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ctx.lineTo(Math.cos(a)*size*.22,Math.sin(a)*size*.16);}
+  ctx.closePath();ctx.fill();
+  // Many overlapping petals create a fuller rose head
+  const layers=[
+    {n:9,r:.25,rx:.17,ry:.22,c:'#a93672'},
+    {n:8,r:.18,rx:.145,ry:.19,c:'#d34d91'},
+    {n:7,r:.115,rx:.12,ry:.155,c:'#ef79b2'},
+    {n:6,r:.06,rx:.09,ry:.12,c:'#ffacd1'}
+  ];
+  layers.forEach((L,li)=>{
+    for(let i=0;i<L.n;i++){
+      const a=i*Math.PI*2/L.n+li*.29;
+      ctx.save();ctx.translate(Math.cos(a)*size*L.r*bloom,Math.sin(a)*size*L.r*bloom-size*.02);
+      ctx.rotate(a+.35);
+      const grad=ctx.createLinearGradient(-size*.1,-size*.12,size*.1,size*.14);
+      grad.addColorStop(0,li===3?'#ffe0ee':'#ffb2d5');grad.addColorStop(.55,L.c);grad.addColorStop(1,li===0?'#852858':'#b83c7c');
+      ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(0,0,size*L.rx*bloom,size*L.ry*bloom,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='rgba(255,220,239,.22)';ctx.lineWidth=size*.008;ctx.stroke();ctx.restore();
+    }
+  });
+  // curled central petals
+  ctx.fillStyle='#ffbfdc';ctx.beginPath();ctx.ellipse(0,-size*.015,size*.105*bloom,size*.14*bloom,-.45,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(255,239,247,.7)';ctx.lineWidth=size*.018;ctx.beginPath();ctx.arc(-size*.015,-size*.02,size*.055*bloom,-.8,2.2);ctx.stroke();
+  ctx.restore();
+}
+function draw(t) {
+  ctx.clearRect(0,0,w,h);
+  // central breathing glow
+  const beat = 1 + .035*Math.sin(t/720) + .012*Math.sin(t/180);
+  const g = ctx.createRadialGradient(cx,cy,8,cx,cy,radius*1.45);
+  g.addColorStop(0,'rgba(211,91,173,.105)');g.addColorStop(.48,'rgba(121,65,151,.055)');g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  // orbital rings
+  ctx.save();ctx.translate(cx,cy);ctx.scale(1,beat);
+  glowCircle(0,0,radius*.82,'rgba(228,132,199,.13)',18);
+  ctx.strokeStyle='rgba(244,170,219,.13)';ctx.setLineDash([2,9]);ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  ctx.restore();
+
+  // stars
+  for(const p of particles){
+    const tw=.35+.65*(.5+.5*Math.sin(t*.001*p.speed+p.phase));
+    ctx.globalAlpha=p.a*tw;ctx.fillStyle='#ffd8f0';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+    if(p.r>1.35){ctx.strokeStyle='rgba(255,210,239,.5)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(p.x-3,p.y);ctx.lineTo(p.x+3,p.y);ctx.moveTo(p.x,p.y-3);ctx.lineTo(p.x,p.y+3);ctx.stroke();}
+  }
+  ctx.globalAlpha=1;
+  // falling petals
+  for(const p of petals){
+    p.y+=p.vy;p.x+=p.vx+Math.sin(t*.0008+p.rot)*.18;p.rot+=p.vr;
+    if(p.y>h+20){p.y=-20;p.x=rand(0,w);}
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalAlpha=p.a;ctx.fillStyle='#e98abc';
+    ctx.beginPath();ctx.ellipse(0,0,p.s*.45,p.s,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+  ctx.globalAlpha=1;
+
+  // rotating ring with 100 illuminated stations
+  rotation += .00010 * (paused ? 0 : 1);
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(rotation);
+  for(let i=0;i<100;i++){
+    const a=(i/100)*Math.PI*2-Math.PI/2;
+    const x=Math.cos(a)*radius,y=Math.sin(a)*radius;
+    const active=i<completed;
+    const isCurrent=i===completed;
+    const dotR = active ? 2.7 : (isCurrent ? 3.3 : 1.65);
+    ctx.save();
+    if(active){ctx.shadowColor='#ff9bd4';ctx.shadowBlur=10;ctx.fillStyle='#ffc5e7';}
+    else if(isCurrent){ctx.shadowColor='#eeb0df';ctx.shadowBlur=13;ctx.fillStyle='#fff0fa';}
+    else {ctx.fillStyle='rgba(246,190,226,.34)';}
+    ctx.beginPath();ctx.arc(x,y,dotR,0,Math.PI*2);ctx.fill();
+    if(active){
+      ctx.strokeStyle='rgba(255,188,226,.22)';ctx.lineWidth=.6;ctx.beginPath();ctx.arc(x,y,5.1,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // fine outer halo
+  ctx.strokeStyle='rgba(244,174,220,.11)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,radius+12,0,Math.PI*2);ctx.stroke();
+  ctx.restore();
+
+  // Rose garden: layered blooms around the frame, with subtle breathing
+  const s=Math.min(w,h)*.075;
+  const bloom=.94+.06*Math.sin(t/850);
+  drawRose(24,h-45,s,.88,-.2,bloom);
+  drawRose(w-24,52,s*.82,.76,.35,bloom);
+  drawRose(w-24,h-55,s*.64,.60,-.4,bloom);
+  drawRose(26,62,s*.55,.54,.55,bloom);
+  // tiny rosebuds around the circle
+  for(let j=0;j<8;j++){
+    const a=j*Math.PI/4+t*.000035;
+    const rr=radius*1.17;
+    const bx=cx+Math.cos(a)*rr, by=cy+Math.sin(a)*rr;
+    drawRose(bx,by,Math.max(8,s*.23),.55,a*.18,.8+.2*Math.sin(t/700+j));
+  }
+  requestAnimationFrame(draw);
+}
+
+function showPraise(index) {
+  if(index>=praises.length){ finish(); return; }
+  mainText.classList.remove('show');
+  setTimeout(()=>{
+    if(paused) return;
+    mainText.textContent=praises[index];
+    mainText.classList.add('show');
+    completed=index+1;
+    counter.textContent=`${completed} / 100`;
+    subline.textContent = index===49 ? 'halfway through a hundred little lights' : 'one little reason at a time';
+  },FADE_MS);
+}
+function finish(){
+  // Let the floral frame glow more brightly for the final dedication.
+  mainText.classList.remove('show');
+  setTimeout(()=>{
+    mainText.style.display='none';eyebrow.style.display='none';finalText.style.display='block';
+    counter.textContent='100 / 100';subline.textContent='and still, words could never be enough';
+    document.querySelector('.footer').textContent='a hundred words, with admiration beyond counting';
+  },800);
+}
+function tick(now){
+  if(paused){requestAnimationFrame(tick);return;}
+  if(!startAt) startAt=now;
+  const index=Math.floor((now-startAt)/STEP_MS);
+  if(index!==lastIndex && index<100){lastIndex=index;showPraise(index);}
+  if(index>=100 && lastIndex!==100){lastIndex=100;finish();}
+  requestAnimationFrame(tick);
+}
+const bgMusic = document.getElementById('bgMusic');
+const musicBtn = document.getElementById('musicBtn');
+let musicStarted = false;
+musicBtn.addEventListener('click', async () => {
+  try {
+    if (!musicStarted || bgMusic.paused) {
+      await bgMusic.play();
+      musicStarted = true;
+      musicBtn.textContent = '♫ MUSIC ON';
+    } else {
+      bgMusic.pause();
+      musicBtn.textContent = '♫ MUSIC OFF';
+    }
+  } catch (err) {
+    musicBtn.textContent = 'ADD song.mp3';
+  }
+});
+pauseBtn.addEventListener('click',()=>{
+  paused=!paused;pauseBtn.textContent=paused?'PLAY':'PAUSE';
+  if(!paused && pauseAt){startAt+=performance.now()-pauseAt;pauseAt=0;}
+  else if(paused){pauseAt=performance.now();}
+});
+document.getElementById('restartBtn').addEventListener('click',()=>{
+  startAt=0;lastIndex=-1;completed=0;paused=false;pauseAt=0;pauseBtn.textContent='PAUSE';
+  mainText.style.display='flex';mainText.classList.remove('show');finalText.style.display='none';
+  eyebrow.style.display='block';counter.textContent='0 / 100';subline.textContent='one little reason at a time';
+  document.querySelector('.footer').textContent='made of kind words & a hundred little lights';
+});
+window.addEventListener('resize',resize);
+resize();requestAnimationFrame(draw);requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
